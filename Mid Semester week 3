@@ -1,0 +1,56 @@
+#include <map>
+#include <vector>
+#include "Student.h"
+
+class AttendanceSession {
+private:
+    std::string courseCode;
+    std::string date;
+    // Map stores: IndexNumber -> Status (Present/Absent/Late)
+    std::map<std::string, std::string> attendanceMap; 
+
+public:
+    AttendanceSession(std::string code, std::string d) : courseCode(code), date(d) {}
+
+    // Mark attendance [Requirement 5.2.2]
+    void markAttendance(const std::string& index, int statusKey) {
+        if (statusKey == 1) attendanceMap[index] = "Present";
+        else if (statusKey == 2) attendanceMap[index] = "Absent";
+        else if (statusKey == 3) attendanceMap[index] = "Late";
+    }
+
+    // Generate Summary Counts [Requirement 5.3]
+    void displaySummary() const {
+        int p = 0, a = 0, l = 0;
+        for (auto const& [id, status] : attendanceMap) {
+            if (status == "Present") p++;
+            else if (status == "Absent") a++;
+            else if (status == "Late") l++;
+        }
+        std::cout << "\nSummary: Present: " << p << " | Absent: " << a << " | Late: " << l << "\n";
+    }
+};
+
+
+// Inside your Session Management menu
+if (subChoice == 3) { // Mark Attendance
+    if (students.empty() || sessions.empty()) {
+        cout << "Error: Register students and create a session first!\n";
+    } else {
+        AttendanceSession& current = sessions.back(); // Use the latest session
+        for (const auto& s : students) {
+            int status;
+            cout << "Mark " << s.getName() << " (" << s.getIndexNumber() << "):\n";
+            cout << "1. Present  2. Absent  3. Late: ";
+            
+            // Basic Input Validation [Requirement Week 3]
+            while (!(cin >> status) || status < 1 || status > 3) {
+                cout << "Invalid input. Enter 1, 2, or 3: ";
+                cin.clear();
+                cin.ignore(1000, '\n');
+            }
+            current.markAttendance(s.getIndexNumber(), status);
+        }
+        current.displaySummary();
+    }
+}
